@@ -6,8 +6,8 @@
 
  1. praktikum: Pythoni virtuaalkeskkonnad, JupyterLab ja Pythoni baasteadmiste kordamine
  2. praktikum: Teksti segmenteerimine, morfoloogiline analüüs, õigekirjakontroll. Sõnapilved
- 3. praktikum: Morfoloogilise analüüsi erijuhud: korpusepõhine ühestamine, analüüs kasutajasõnastiku abil, Giellatekno märgendid
- 4. praktikum: Csv-failid. Pandas. Andmete puhastamine. Lihtsad nimisõnafraasid. Märgenduste visualiseerimine I
+ 3. praktikum: Morfoloogilise analüüsi erijuhud: korpusepõhine ühestamine, analüüs kasutajasõnastiku abil, Giellatekno märgendid. Lisa: Tehisnärvivõrkudel põhinev morfoloogiline analüüs
+ 4. praktikum: Csv-failid. Pandas. Andmete puhastamine. Lihtsad nimisõnafraasid. Märgenduste visualiseerimine
  5. praktikum: Käsureaprogrammid ja kodeeringud, morfoloogiline süntees ja nimeüksuste tuvastamine
  6. praktikum: Json andmeformaat ja märgendatud tekstide salvestamine failidesse / laadimine failidest. Ajaväljendite tuvastamine ja visualiseerimine
  7. praktikum: Wordnet. Heatmap'i loomine. Word2vec. Pdf-i lugemine Pythonis
