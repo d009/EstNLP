@@ -7312,6 +7312,7 @@ a.anchor-link {
                     processEnvironments: true
                 },
                 displayAlign: 'center',
+                messageStyle: 'none',
                 CommonHTML: {
                     linebreaks: {
                     automatic: true
@@ -7331,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7428,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7454,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -7602,7 +7888,7 @@ Näide:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Ära mine sinna, kuhu viib rada. Mine selle asemel sinna, kus pole ühtki rada ja ole teerajaja.'</span><span class="p">)</span>
 <span class="n">text</span>
 </pre></div>
@@ -7705,7 +7991,7 @@ EstNTLK disain järgib põhimõtet, et algne tekst pole muudetav. Seega, kui vaj
 <span class="n">text</span><span class="o">.</span><span class="n">meta</span><span class="p">[</span><span class="s1">'url'</span><span class="p">]</span> <span class="o">=</span> <span class="s1">'https://tsitaadid.ee/quote/576/14'</span>
 </pre></div>
 <p>Vaikimisi pole loodaval <code>Text</code> objektil metaandmeid -- need tuleb lisada kasutajal.
-Siiski <a href="https://github.com/estnltk/estnltk/blob/main/tutorials/corpus_processing/importing_text_objects_from_corpora.ipynb">korpuse importimise funktsioonid</a> tagastavad tekstid koos metaandmetega (kui korpuses on metaandmed olemas).</p>
+Erandiks on <a href="https://github.com/estnltk/estnltk/blob/main/tutorials/corpus_processing/importing_text_objects_from_corpora.ipynb">korpuse importimise funktsioonid</a>, mis tagastavad tekstid ka koos metaandmetega (kui korpuses on metaandmed olemas).</p>
 <p>Kui on kavas andmeid serialiseerida / salvestada Postgres andmebaasi, siis peavad <code>meta</code> väärtused kasutama ainult andmetüüpe <code>str</code>, <code>int</code>, <code>float</code> ja <code>datetime</code>.</p>
 </div>
 </div>
@@ -8300,7 +8586,7 @@ Tabeli esituskuju saab ümber lülitada nii, et see näitab kihtide atribuute:</
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>Vaikimisi kasutatavale tööahelale pääseb ligi ka ilma <code>Text</code> klassi vahenduseta, kui importida <code>DEFAULT_RESOLVER</code>:</p>
-<div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk.default_resolver</span> <span class="kn">import</span> <span class="n">DEFAULT_RESOLVER</span>
+<div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.default_resolver</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_RESOLVER</span>
 </pre></div>
 </div>
 </div>
@@ -8379,6 +8665,10 @@ Tags morphological analysis on words. Uses Vabamorf's analyzer and disambiguator
 </tr>
 <tr>
 <th>phonetic</th>
+<td>False</td>
+</tr>
+<tr>
+<th>stem</th>
 <td>False</td>
 </tr>
 <tr>
@@ -8475,7 +8765,7 @@ Tags morphological analysis on words. Uses Vabamorf's analyzer and disambiguator
 <div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Ma ei hooli juveelidest. Mulle meeldivad lilled.'</span><span class="p">)</span>
 
 <span class="c1"># Muudame vaikekihiks morph_analysis_est</span>
@@ -8594,7 +8884,7 @@ Tags morphological analysis on words. Uses Vabamorf's analyzer and disambiguator
 <h3 id="1.2.3-M%C3%A4rgendajate-importimine-estnltk.taggers-kaudu.-M%C3%A4rgendajate-otserakendamine-(meetod-tag)">1.2.3 Märgendajate importimine <code>estnltk.taggers</code> kaudu. Märgendajate otserakendamine (meetod <code>tag</code>)<a class="anchor-link" href="#1.2.3-M%C3%A4rgendajate-importimine-estnltk.taggers-kaudu.-M%C3%A4rgendajate-otserakendamine-(meetod-tag)">¶</a></h3><p><code>DEFAULT_RESOLVER</code> ei sisalda kõiki EstNLTK-s olemasolevaid märgendajaid.
 Põhjus selles, et osad märgendajad on rakendamiseks spetsiifilistest kontekstides (nt märgenduste võrdlemisel), osad märgendajad nõuavad spetsiifilisi ressursse (nt suuri mudeleid, mis tuleb veebist alla tõmmata) ja osad tegelevad spetsiifiliste tekstianalüüsi probleemidega (nt kuupäevade tuvastamisega meditsiinitekstides).
 Siiski on enamus märgendajaid kättesaadavad <a href="https://github.com/estnltk/estnltk/blob/main/estnltk/estnltk/taggers/__init__.py"><code>estnltk.taggers</code></a> kaudu, seega saab neid sealt importida ja rakendada vastavalt vajadusele.</p>
-<div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">estnltk.taggers</span>
+<div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">estnltk.taggers</span>
 <span class="c1"># Kuva imporditavate märgendajate nimed</span>
 <span class="nb">dir</span><span class="p">(</span> <span class="n">estnltk</span><span class="o">.</span><span class="n">taggers</span> <span class="p">)</span>
 </pre></div>
@@ -8621,7 +8911,7 @@ Loome kõigepealt analüüsitava teksti:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Ma ei hooli juveelidest. Mulle meeldivad lilled.'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8647,7 +8937,7 @@ Loome kõigepealt analüüsitava teksti:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk.taggers</span> <span class="kn">import</span> <span class="n">StanzaSyntaxWebTagger</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.taggers</span><span class="w"> </span><span class="kn">import</span> <span class="n">StanzaSyntaxWebTagger</span>
 <span class="n">stanza_syntax_tagger</span> <span class="o">=</span> <span class="n">StanzaSyntaxWebTagger</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s1">'https://api.tartunlp.ai/estnltk/tagger/stanza_syntax'</span><span class="p">)</span>
 <span class="n">stanza_syntax_tagger</span>
 </pre></div>
@@ -9013,7 +9303,7 @@ Näide:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [15]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk.default_resolver</span> <span class="kn">import</span> <span class="n">make_resolver</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.default_resolver</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_resolver</span>
 
 <span class="n">my_resolver</span> <span class="o">=</span> <span class="n">make_resolver</span><span class="p">()</span>  <span class="c1"># Loome baastööahela koopia</span>
 </pre></div>
@@ -9041,7 +9331,7 @@ Näide:</p>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Loome uue morf märgendaja, millel on ühestamine ja oletamised välja lülitatud</span>
-<span class="kn">from</span> <span class="nn">estnltk.taggers</span> <span class="kn">import</span> <span class="n">VabamorfTagger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.taggers</span><span class="w"> </span><span class="kn">import</span> <span class="n">VabamorfTagger</span>
 <span class="n">vabamorf_tagger</span> <span class="o">=</span> <span class="n">VabamorfTagger</span><span class="p">(</span> <span class="n">disambiguate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">guess</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">propername</span><span class="o">=</span><span class="kc">False</span> <span class="p">)</span>
 
 <span class="c1"># Asendame tööahelas oleva morf märgendaja uuega</span>
@@ -9070,7 +9360,7 @@ Näide:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [17]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Metsawahi hobusele om uus laut ehitet.'</span><span class="p">)</span>
 <span class="n">text</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">(</span><span class="s1">'morph_analysis'</span><span class="p">,</span> <span class="n">resolver</span><span class="o">=</span><span class="n">my_resolver</span><span class="p">)</span>
 <span class="n">text</span><span class="o">.</span><span class="n">morph_analysis</span>
@@ -9110,109 +9400,109 @@ Näide:</p>
 </tbody>
 </table>
 <style type="text/css">
-#T_d19f0_row0_col1, #T_d19f0_row0_col2, #T_d19f0_row0_col3, #T_d19f0_row0_col4, #T_d19f0_row0_col5, #T_d19f0_row0_col6, #T_d19f0_row0_col7, #T_d19f0_row0_col8, #T_d19f0_row2_col1, #T_d19f0_row2_col2, #T_d19f0_row2_col3, #T_d19f0_row2_col4, #T_d19f0_row2_col5, #T_d19f0_row2_col6, #T_d19f0_row2_col7, #T_d19f0_row2_col8, #T_d19f0_row5_col1, #T_d19f0_row5_col2, #T_d19f0_row5_col3, #T_d19f0_row5_col4, #T_d19f0_row5_col5, #T_d19f0_row5_col6, #T_d19f0_row5_col7, #T_d19f0_row5_col8, #T_d19f0_row6_col1, #T_d19f0_row6_col2, #T_d19f0_row6_col3, #T_d19f0_row6_col4, #T_d19f0_row6_col5, #T_d19f0_row6_col6, #T_d19f0_row6_col7, #T_d19f0_row6_col8 {
+#T_dd9ea_row0_col1, #T_dd9ea_row0_col2, #T_dd9ea_row0_col3, #T_dd9ea_row0_col4, #T_dd9ea_row0_col5, #T_dd9ea_row0_col6, #T_dd9ea_row0_col7, #T_dd9ea_row0_col8, #T_dd9ea_row2_col1, #T_dd9ea_row2_col2, #T_dd9ea_row2_col3, #T_dd9ea_row2_col4, #T_dd9ea_row2_col5, #T_dd9ea_row2_col6, #T_dd9ea_row2_col7, #T_dd9ea_row2_col8, #T_dd9ea_row5_col1, #T_dd9ea_row5_col2, #T_dd9ea_row5_col3, #T_dd9ea_row5_col4, #T_dd9ea_row5_col5, #T_dd9ea_row5_col6, #T_dd9ea_row5_col7, #T_dd9ea_row5_col8, #T_dd9ea_row6_col1, #T_dd9ea_row6_col2, #T_dd9ea_row6_col3, #T_dd9ea_row6_col4, #T_dd9ea_row6_col5, #T_dd9ea_row6_col6, #T_dd9ea_row6_col7, #T_dd9ea_row6_col8 {
   opacity: 20%;
 }
 </style>
-<table id="T_d19f0">
+<table id="T_dd9ea">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_d19f0_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_d19f0_level0_col1">normalized_text</th>
-<th class="col_heading level0 col2" id="T_d19f0_level0_col2">lemma</th>
-<th class="col_heading level0 col3" id="T_d19f0_level0_col3">root</th>
-<th class="col_heading level0 col4" id="T_d19f0_level0_col4">root_tokens</th>
-<th class="col_heading level0 col5" id="T_d19f0_level0_col5">ending</th>
-<th class="col_heading level0 col6" id="T_d19f0_level0_col6">clitic</th>
-<th class="col_heading level0 col7" id="T_d19f0_level0_col7">form</th>
-<th class="col_heading level0 col8" id="T_d19f0_level0_col8">partofspeech</th>
-<th class="col_heading level0 col9" id="T_d19f0_level0_col9">_ignore</th>
+<th class="col_heading level0 col0" id="T_dd9ea_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_dd9ea_level0_col1">normalized_text</th>
+<th class="col_heading level0 col2" id="T_dd9ea_level0_col2">lemma</th>
+<th class="col_heading level0 col3" id="T_dd9ea_level0_col3">root</th>
+<th class="col_heading level0 col4" id="T_dd9ea_level0_col4">root_tokens</th>
+<th class="col_heading level0 col5" id="T_dd9ea_level0_col5">ending</th>
+<th class="col_heading level0 col6" id="T_dd9ea_level0_col6">clitic</th>
+<th class="col_heading level0 col7" id="T_dd9ea_level0_col7">form</th>
+<th class="col_heading level0 col8" id="T_dd9ea_level0_col8">partofspeech</th>
+<th class="col_heading level0 col9" id="T_dd9ea_level0_col9">_ignore</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_d19f0_row0_col0">Metsawahi</td>
-<td class="data row0 col1" id="T_d19f0_row0_col1">None</td>
-<td class="data row0 col2" id="T_d19f0_row0_col2">None</td>
-<td class="data row0 col3" id="T_d19f0_row0_col3">None</td>
-<td class="data row0 col4" id="T_d19f0_row0_col4">None</td>
-<td class="data row0 col5" id="T_d19f0_row0_col5">None</td>
-<td class="data row0 col6" id="T_d19f0_row0_col6">None</td>
-<td class="data row0 col7" id="T_d19f0_row0_col7">None</td>
-<td class="data row0 col8" id="T_d19f0_row0_col8">None</td>
-<td class="data row0 col9" id="T_d19f0_row0_col9">False</td>
+<td class="data row0 col0" id="T_dd9ea_row0_col0">Metsawahi</td>
+<td class="data row0 col1" id="T_dd9ea_row0_col1">None</td>
+<td class="data row0 col2" id="T_dd9ea_row0_col2">None</td>
+<td class="data row0 col3" id="T_dd9ea_row0_col3">None</td>
+<td class="data row0 col4" id="T_dd9ea_row0_col4">None</td>
+<td class="data row0 col5" id="T_dd9ea_row0_col5">None</td>
+<td class="data row0 col6" id="T_dd9ea_row0_col6">None</td>
+<td class="data row0 col7" id="T_dd9ea_row0_col7">None</td>
+<td class="data row0 col8" id="T_dd9ea_row0_col8">None</td>
+<td class="data row0 col9" id="T_dd9ea_row0_col9">False</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_d19f0_row1_col0">hobusele</td>
-<td class="data row1 col1" id="T_d19f0_row1_col1">hobusele</td>
-<td class="data row1 col2" id="T_d19f0_row1_col2">hobune</td>
-<td class="data row1 col3" id="T_d19f0_row1_col3">hobune</td>
-<td class="data row1 col4" id="T_d19f0_row1_col4">['hobune']</td>
-<td class="data row1 col5" id="T_d19f0_row1_col5">le</td>
-<td class="data row1 col6" id="T_d19f0_row1_col6"></td>
-<td class="data row1 col7" id="T_d19f0_row1_col7">sg all</td>
-<td class="data row1 col8" id="T_d19f0_row1_col8">S</td>
-<td class="data row1 col9" id="T_d19f0_row1_col9">False</td>
+<td class="data row1 col0" id="T_dd9ea_row1_col0">hobusele</td>
+<td class="data row1 col1" id="T_dd9ea_row1_col1">hobusele</td>
+<td class="data row1 col2" id="T_dd9ea_row1_col2">hobune</td>
+<td class="data row1 col3" id="T_dd9ea_row1_col3">hobune</td>
+<td class="data row1 col4" id="T_dd9ea_row1_col4">['hobune']</td>
+<td class="data row1 col5" id="T_dd9ea_row1_col5">le</td>
+<td class="data row1 col6" id="T_dd9ea_row1_col6"></td>
+<td class="data row1 col7" id="T_dd9ea_row1_col7">sg all</td>
+<td class="data row1 col8" id="T_dd9ea_row1_col8">S</td>
+<td class="data row1 col9" id="T_dd9ea_row1_col9">False</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_d19f0_row2_col0">om</td>
-<td class="data row2 col1" id="T_d19f0_row2_col1">None</td>
-<td class="data row2 col2" id="T_d19f0_row2_col2">None</td>
-<td class="data row2 col3" id="T_d19f0_row2_col3">None</td>
-<td class="data row2 col4" id="T_d19f0_row2_col4">None</td>
-<td class="data row2 col5" id="T_d19f0_row2_col5">None</td>
-<td class="data row2 col6" id="T_d19f0_row2_col6">None</td>
-<td class="data row2 col7" id="T_d19f0_row2_col7">None</td>
-<td class="data row2 col8" id="T_d19f0_row2_col8">None</td>
-<td class="data row2 col9" id="T_d19f0_row2_col9">False</td>
+<td class="data row2 col0" id="T_dd9ea_row2_col0">om</td>
+<td class="data row2 col1" id="T_dd9ea_row2_col1">None</td>
+<td class="data row2 col2" id="T_dd9ea_row2_col2">None</td>
+<td class="data row2 col3" id="T_dd9ea_row2_col3">None</td>
+<td class="data row2 col4" id="T_dd9ea_row2_col4">None</td>
+<td class="data row2 col5" id="T_dd9ea_row2_col5">None</td>
+<td class="data row2 col6" id="T_dd9ea_row2_col6">None</td>
+<td class="data row2 col7" id="T_dd9ea_row2_col7">None</td>
+<td class="data row2 col8" id="T_dd9ea_row2_col8">None</td>
+<td class="data row2 col9" id="T_dd9ea_row2_col9">False</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_d19f0_row3_col0">uus</td>
-<td class="data row3 col1" id="T_d19f0_row3_col1">uus</td>
-<td class="data row3 col2" id="T_d19f0_row3_col2">uus</td>
-<td class="data row3 col3" id="T_d19f0_row3_col3">uus</td>
-<td class="data row3 col4" id="T_d19f0_row3_col4">['uus']</td>
-<td class="data row3 col5" id="T_d19f0_row3_col5">0</td>
-<td class="data row3 col6" id="T_d19f0_row3_col6"></td>
-<td class="data row3 col7" id="T_d19f0_row3_col7">sg n</td>
-<td class="data row3 col8" id="T_d19f0_row3_col8">A</td>
-<td class="data row3 col9" id="T_d19f0_row3_col9">False</td>
+<td class="data row3 col0" id="T_dd9ea_row3_col0">uus</td>
+<td class="data row3 col1" id="T_dd9ea_row3_col1">uus</td>
+<td class="data row3 col2" id="T_dd9ea_row3_col2">uus</td>
+<td class="data row3 col3" id="T_dd9ea_row3_col3">uus</td>
+<td class="data row3 col4" id="T_dd9ea_row3_col4">['uus']</td>
+<td class="data row3 col5" id="T_dd9ea_row3_col5">0</td>
+<td class="data row3 col6" id="T_dd9ea_row3_col6"></td>
+<td class="data row3 col7" id="T_dd9ea_row3_col7">sg n</td>
+<td class="data row3 col8" id="T_dd9ea_row3_col8">A</td>
+<td class="data row3 col9" id="T_dd9ea_row3_col9">False</td>
 </tr>
 <tr>
-<td class="data row4 col0" id="T_d19f0_row4_col0">laut</td>
-<td class="data row4 col1" id="T_d19f0_row4_col1">laut</td>
-<td class="data row4 col2" id="T_d19f0_row4_col2">laut</td>
-<td class="data row4 col3" id="T_d19f0_row4_col3">laut</td>
-<td class="data row4 col4" id="T_d19f0_row4_col4">['laut']</td>
-<td class="data row4 col5" id="T_d19f0_row4_col5">0</td>
-<td class="data row4 col6" id="T_d19f0_row4_col6"></td>
-<td class="data row4 col7" id="T_d19f0_row4_col7">sg n</td>
-<td class="data row4 col8" id="T_d19f0_row4_col8">S</td>
-<td class="data row4 col9" id="T_d19f0_row4_col9">False</td>
+<td class="data row4 col0" id="T_dd9ea_row4_col0">laut</td>
+<td class="data row4 col1" id="T_dd9ea_row4_col1">laut</td>
+<td class="data row4 col2" id="T_dd9ea_row4_col2">laut</td>
+<td class="data row4 col3" id="T_dd9ea_row4_col3">laut</td>
+<td class="data row4 col4" id="T_dd9ea_row4_col4">['laut']</td>
+<td class="data row4 col5" id="T_dd9ea_row4_col5">0</td>
+<td class="data row4 col6" id="T_dd9ea_row4_col6"></td>
+<td class="data row4 col7" id="T_dd9ea_row4_col7">sg n</td>
+<td class="data row4 col8" id="T_dd9ea_row4_col8">S</td>
+<td class="data row4 col9" id="T_dd9ea_row4_col9">False</td>
 </tr>
 <tr>
-<td class="data row5 col0" id="T_d19f0_row5_col0">ehitet</td>
-<td class="data row5 col1" id="T_d19f0_row5_col1">None</td>
-<td class="data row5 col2" id="T_d19f0_row5_col2">None</td>
-<td class="data row5 col3" id="T_d19f0_row5_col3">None</td>
-<td class="data row5 col4" id="T_d19f0_row5_col4">None</td>
-<td class="data row5 col5" id="T_d19f0_row5_col5">None</td>
-<td class="data row5 col6" id="T_d19f0_row5_col6">None</td>
-<td class="data row5 col7" id="T_d19f0_row5_col7">None</td>
-<td class="data row5 col8" id="T_d19f0_row5_col8">None</td>
-<td class="data row5 col9" id="T_d19f0_row5_col9">False</td>
+<td class="data row5 col0" id="T_dd9ea_row5_col0">ehitet</td>
+<td class="data row5 col1" id="T_dd9ea_row5_col1">None</td>
+<td class="data row5 col2" id="T_dd9ea_row5_col2">None</td>
+<td class="data row5 col3" id="T_dd9ea_row5_col3">None</td>
+<td class="data row5 col4" id="T_dd9ea_row5_col4">None</td>
+<td class="data row5 col5" id="T_dd9ea_row5_col5">None</td>
+<td class="data row5 col6" id="T_dd9ea_row5_col6">None</td>
+<td class="data row5 col7" id="T_dd9ea_row5_col7">None</td>
+<td class="data row5 col8" id="T_dd9ea_row5_col8">None</td>
+<td class="data row5 col9" id="T_dd9ea_row5_col9">False</td>
 </tr>
 <tr>
-<td class="data row6 col0" id="T_d19f0_row6_col0">.</td>
-<td class="data row6 col1" id="T_d19f0_row6_col1">None</td>
-<td class="data row6 col2" id="T_d19f0_row6_col2">None</td>
-<td class="data row6 col3" id="T_d19f0_row6_col3">None</td>
-<td class="data row6 col4" id="T_d19f0_row6_col4">None</td>
-<td class="data row6 col5" id="T_d19f0_row6_col5">None</td>
-<td class="data row6 col6" id="T_d19f0_row6_col6">None</td>
-<td class="data row6 col7" id="T_d19f0_row6_col7">None</td>
-<td class="data row6 col8" id="T_d19f0_row6_col8">None</td>
-<td class="data row6 col9" id="T_d19f0_row6_col9">False</td>
+<td class="data row6 col0" id="T_dd9ea_row6_col0">.</td>
+<td class="data row6 col1" id="T_dd9ea_row6_col1">None</td>
+<td class="data row6 col2" id="T_dd9ea_row6_col2">None</td>
+<td class="data row6 col3" id="T_dd9ea_row6_col3">None</td>
+<td class="data row6 col4" id="T_dd9ea_row6_col4">None</td>
+<td class="data row6 col5" id="T_dd9ea_row6_col5">None</td>
+<td class="data row6 col6" id="T_dd9ea_row6_col6">None</td>
+<td class="data row6 col7" id="T_dd9ea_row6_col7">None</td>
+<td class="data row6 col8" id="T_dd9ea_row6_col8">None</td>
+<td class="data row6 col9" id="T_dd9ea_row6_col9">False</td>
 </tr>
 </tbody>
 </table>
@@ -9300,7 +9590,7 @@ Seega tasub tööahela konfiguratsiooni muuta alles siis, kui on selge, kuidas s
 <div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk.default_resolver</span> <span class="kn">import</span> <span class="n">make_resolver</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.default_resolver</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_resolver</span>
 <span class="c1"># Taastame tööahela vaikekonfiguratsiooni</span>
 <span class="n">Text</span><span class="o">.</span><span class="n">layer_resolver</span> <span class="o">=</span> <span class="n">make_resolver</span><span class="p">()</span>
 </pre></div>
@@ -9399,7 +9689,7 @@ Näide:</p>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Loome teksti koos sõnade, lausete ja morfoloogilise märgendusega</span>
-<span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Ma ei hooli juveelidest. Mulle meeldivad lilled.'</span><span class="p">)</span>
 <span class="n">text</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">([</span><span class="s1">'words'</span><span class="p">,</span> <span class="s1">'sentences'</span><span class="p">,</span> <span class="s1">'morph_analysis'</span><span class="p">])</span>
 
@@ -9442,119 +9732,119 @@ Näide:</p>
 </table>
 <style type="text/css">
 </style>
-<table id="T_05f70">
+<table id="T_c3be9">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_05f70_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_05f70_level0_col1">normalized_text</th>
-<th class="col_heading level0 col2" id="T_05f70_level0_col2">lemma</th>
-<th class="col_heading level0 col3" id="T_05f70_level0_col3">root</th>
-<th class="col_heading level0 col4" id="T_05f70_level0_col4">root_tokens</th>
-<th class="col_heading level0 col5" id="T_05f70_level0_col5">ending</th>
-<th class="col_heading level0 col6" id="T_05f70_level0_col6">clitic</th>
-<th class="col_heading level0 col7" id="T_05f70_level0_col7">form</th>
-<th class="col_heading level0 col8" id="T_05f70_level0_col8">partofspeech</th>
+<th class="col_heading level0 col0" id="T_c3be9_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_c3be9_level0_col1">normalized_text</th>
+<th class="col_heading level0 col2" id="T_c3be9_level0_col2">lemma</th>
+<th class="col_heading level0 col3" id="T_c3be9_level0_col3">root</th>
+<th class="col_heading level0 col4" id="T_c3be9_level0_col4">root_tokens</th>
+<th class="col_heading level0 col5" id="T_c3be9_level0_col5">ending</th>
+<th class="col_heading level0 col6" id="T_c3be9_level0_col6">clitic</th>
+<th class="col_heading level0 col7" id="T_c3be9_level0_col7">form</th>
+<th class="col_heading level0 col8" id="T_c3be9_level0_col8">partofspeech</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_05f70_row0_col0">Ma</td>
-<td class="data row0 col1" id="T_05f70_row0_col1">Ma</td>
-<td class="data row0 col2" id="T_05f70_row0_col2">mina</td>
-<td class="data row0 col3" id="T_05f70_row0_col3">mina</td>
-<td class="data row0 col4" id="T_05f70_row0_col4">['mina']</td>
-<td class="data row0 col5" id="T_05f70_row0_col5">0</td>
-<td class="data row0 col6" id="T_05f70_row0_col6"></td>
-<td class="data row0 col7" id="T_05f70_row0_col7">sg n</td>
-<td class="data row0 col8" id="T_05f70_row0_col8">P</td>
+<td class="data row0 col0" id="T_c3be9_row0_col0">Ma</td>
+<td class="data row0 col1" id="T_c3be9_row0_col1">Ma</td>
+<td class="data row0 col2" id="T_c3be9_row0_col2">mina</td>
+<td class="data row0 col3" id="T_c3be9_row0_col3">mina</td>
+<td class="data row0 col4" id="T_c3be9_row0_col4">['mina']</td>
+<td class="data row0 col5" id="T_c3be9_row0_col5">0</td>
+<td class="data row0 col6" id="T_c3be9_row0_col6"></td>
+<td class="data row0 col7" id="T_c3be9_row0_col7">sg n</td>
+<td class="data row0 col8" id="T_c3be9_row0_col8">P</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_05f70_row1_col0">ei</td>
-<td class="data row1 col1" id="T_05f70_row1_col1">ei</td>
-<td class="data row1 col2" id="T_05f70_row1_col2">ei</td>
-<td class="data row1 col3" id="T_05f70_row1_col3">ei</td>
-<td class="data row1 col4" id="T_05f70_row1_col4">['ei']</td>
-<td class="data row1 col5" id="T_05f70_row1_col5">0</td>
-<td class="data row1 col6" id="T_05f70_row1_col6"></td>
-<td class="data row1 col7" id="T_05f70_row1_col7">neg</td>
-<td class="data row1 col8" id="T_05f70_row1_col8">V</td>
+<td class="data row1 col0" id="T_c3be9_row1_col0">ei</td>
+<td class="data row1 col1" id="T_c3be9_row1_col1">ei</td>
+<td class="data row1 col2" id="T_c3be9_row1_col2">ei</td>
+<td class="data row1 col3" id="T_c3be9_row1_col3">ei</td>
+<td class="data row1 col4" id="T_c3be9_row1_col4">['ei']</td>
+<td class="data row1 col5" id="T_c3be9_row1_col5">0</td>
+<td class="data row1 col6" id="T_c3be9_row1_col6"></td>
+<td class="data row1 col7" id="T_c3be9_row1_col7">neg</td>
+<td class="data row1 col8" id="T_c3be9_row1_col8">V</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_05f70_row2_col0">hooli</td>
-<td class="data row2 col1" id="T_05f70_row2_col1">hooli</td>
-<td class="data row2 col2" id="T_05f70_row2_col2">hoolima</td>
-<td class="data row2 col3" id="T_05f70_row2_col3">hooli</td>
-<td class="data row2 col4" id="T_05f70_row2_col4">['hooli']</td>
-<td class="data row2 col5" id="T_05f70_row2_col5">0</td>
-<td class="data row2 col6" id="T_05f70_row2_col6"></td>
-<td class="data row2 col7" id="T_05f70_row2_col7">o</td>
-<td class="data row2 col8" id="T_05f70_row2_col8">V</td>
+<td class="data row2 col0" id="T_c3be9_row2_col0">hooli</td>
+<td class="data row2 col1" id="T_c3be9_row2_col1">hooli</td>
+<td class="data row2 col2" id="T_c3be9_row2_col2">hoolima</td>
+<td class="data row2 col3" id="T_c3be9_row2_col3">hooli</td>
+<td class="data row2 col4" id="T_c3be9_row2_col4">['hooli']</td>
+<td class="data row2 col5" id="T_c3be9_row2_col5">0</td>
+<td class="data row2 col6" id="T_c3be9_row2_col6"></td>
+<td class="data row2 col7" id="T_c3be9_row2_col7">o</td>
+<td class="data row2 col8" id="T_c3be9_row2_col8">V</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_05f70_row3_col0">juveelidest</td>
-<td class="data row3 col1" id="T_05f70_row3_col1">juveelidest</td>
-<td class="data row3 col2" id="T_05f70_row3_col2">juveel</td>
-<td class="data row3 col3" id="T_05f70_row3_col3">juveel</td>
-<td class="data row3 col4" id="T_05f70_row3_col4">['juveel']</td>
-<td class="data row3 col5" id="T_05f70_row3_col5">dest</td>
-<td class="data row3 col6" id="T_05f70_row3_col6"></td>
-<td class="data row3 col7" id="T_05f70_row3_col7">pl el</td>
-<td class="data row3 col8" id="T_05f70_row3_col8">S</td>
+<td class="data row3 col0" id="T_c3be9_row3_col0">juveelidest</td>
+<td class="data row3 col1" id="T_c3be9_row3_col1">juveelidest</td>
+<td class="data row3 col2" id="T_c3be9_row3_col2">juveel</td>
+<td class="data row3 col3" id="T_c3be9_row3_col3">juveel</td>
+<td class="data row3 col4" id="T_c3be9_row3_col4">['juveel']</td>
+<td class="data row3 col5" id="T_c3be9_row3_col5">dest</td>
+<td class="data row3 col6" id="T_c3be9_row3_col6"></td>
+<td class="data row3 col7" id="T_c3be9_row3_col7">pl el</td>
+<td class="data row3 col8" id="T_c3be9_row3_col8">S</td>
 </tr>
 <tr>
-<td class="data row4 col0" id="T_05f70_row4_col0">.</td>
-<td class="data row4 col1" id="T_05f70_row4_col1">.</td>
-<td class="data row4 col2" id="T_05f70_row4_col2">.</td>
-<td class="data row4 col3" id="T_05f70_row4_col3">.</td>
-<td class="data row4 col4" id="T_05f70_row4_col4">['.']</td>
-<td class="data row4 col5" id="T_05f70_row4_col5"></td>
-<td class="data row4 col6" id="T_05f70_row4_col6"></td>
-<td class="data row4 col7" id="T_05f70_row4_col7"></td>
-<td class="data row4 col8" id="T_05f70_row4_col8">Z</td>
+<td class="data row4 col0" id="T_c3be9_row4_col0">.</td>
+<td class="data row4 col1" id="T_c3be9_row4_col1">.</td>
+<td class="data row4 col2" id="T_c3be9_row4_col2">.</td>
+<td class="data row4 col3" id="T_c3be9_row4_col3">.</td>
+<td class="data row4 col4" id="T_c3be9_row4_col4">['.']</td>
+<td class="data row4 col5" id="T_c3be9_row4_col5"></td>
+<td class="data row4 col6" id="T_c3be9_row4_col6"></td>
+<td class="data row4 col7" id="T_c3be9_row4_col7"></td>
+<td class="data row4 col8" id="T_c3be9_row4_col8">Z</td>
 </tr>
 <tr>
-<td class="data row5 col0" id="T_05f70_row5_col0">Mulle</td>
-<td class="data row5 col1" id="T_05f70_row5_col1">Mulle</td>
-<td class="data row5 col2" id="T_05f70_row5_col2">mina</td>
-<td class="data row5 col3" id="T_05f70_row5_col3">mina</td>
-<td class="data row5 col4" id="T_05f70_row5_col4">['mina']</td>
-<td class="data row5 col5" id="T_05f70_row5_col5">lle</td>
-<td class="data row5 col6" id="T_05f70_row5_col6"></td>
-<td class="data row5 col7" id="T_05f70_row5_col7">sg all</td>
-<td class="data row5 col8" id="T_05f70_row5_col8">P</td>
+<td class="data row5 col0" id="T_c3be9_row5_col0">Mulle</td>
+<td class="data row5 col1" id="T_c3be9_row5_col1">Mulle</td>
+<td class="data row5 col2" id="T_c3be9_row5_col2">mina</td>
+<td class="data row5 col3" id="T_c3be9_row5_col3">mina</td>
+<td class="data row5 col4" id="T_c3be9_row5_col4">['mina']</td>
+<td class="data row5 col5" id="T_c3be9_row5_col5">lle</td>
+<td class="data row5 col6" id="T_c3be9_row5_col6"></td>
+<td class="data row5 col7" id="T_c3be9_row5_col7">sg all</td>
+<td class="data row5 col8" id="T_c3be9_row5_col8">P</td>
 </tr>
 <tr>
-<td class="data row6 col0" id="T_05f70_row6_col0">meeldivad</td>
-<td class="data row6 col1" id="T_05f70_row6_col1">meeldivad</td>
-<td class="data row6 col2" id="T_05f70_row6_col2">meeldima</td>
-<td class="data row6 col3" id="T_05f70_row6_col3">meeldi</td>
-<td class="data row6 col4" id="T_05f70_row6_col4">['meeldi']</td>
-<td class="data row6 col5" id="T_05f70_row6_col5">vad</td>
-<td class="data row6 col6" id="T_05f70_row6_col6"></td>
-<td class="data row6 col7" id="T_05f70_row6_col7">vad</td>
-<td class="data row6 col8" id="T_05f70_row6_col8">V</td>
+<td class="data row6 col0" id="T_c3be9_row6_col0">meeldivad</td>
+<td class="data row6 col1" id="T_c3be9_row6_col1">meeldivad</td>
+<td class="data row6 col2" id="T_c3be9_row6_col2">meeldima</td>
+<td class="data row6 col3" id="T_c3be9_row6_col3">meeldi</td>
+<td class="data row6 col4" id="T_c3be9_row6_col4">['meeldi']</td>
+<td class="data row6 col5" id="T_c3be9_row6_col5">vad</td>
+<td class="data row6 col6" id="T_c3be9_row6_col6"></td>
+<td class="data row6 col7" id="T_c3be9_row6_col7">vad</td>
+<td class="data row6 col8" id="T_c3be9_row6_col8">V</td>
 </tr>
 <tr>
-<td class="data row7 col0" id="T_05f70_row7_col0">lilled</td>
-<td class="data row7 col1" id="T_05f70_row7_col1">lilled</td>
-<td class="data row7 col2" id="T_05f70_row7_col2">lill</td>
-<td class="data row7 col3" id="T_05f70_row7_col3">lill</td>
-<td class="data row7 col4" id="T_05f70_row7_col4">['lill']</td>
-<td class="data row7 col5" id="T_05f70_row7_col5">d</td>
-<td class="data row7 col6" id="T_05f70_row7_col6"></td>
-<td class="data row7 col7" id="T_05f70_row7_col7">pl n</td>
-<td class="data row7 col8" id="T_05f70_row7_col8">S</td>
+<td class="data row7 col0" id="T_c3be9_row7_col0">lilled</td>
+<td class="data row7 col1" id="T_c3be9_row7_col1">lilled</td>
+<td class="data row7 col2" id="T_c3be9_row7_col2">lill</td>
+<td class="data row7 col3" id="T_c3be9_row7_col3">lill</td>
+<td class="data row7 col4" id="T_c3be9_row7_col4">['lill']</td>
+<td class="data row7 col5" id="T_c3be9_row7_col5">d</td>
+<td class="data row7 col6" id="T_c3be9_row7_col6"></td>
+<td class="data row7 col7" id="T_c3be9_row7_col7">pl n</td>
+<td class="data row7 col8" id="T_c3be9_row7_col8">S</td>
 </tr>
 <tr>
-<td class="data row8 col0" id="T_05f70_row8_col0">.</td>
-<td class="data row8 col1" id="T_05f70_row8_col1">.</td>
-<td class="data row8 col2" id="T_05f70_row8_col2">.</td>
-<td class="data row8 col3" id="T_05f70_row8_col3">.</td>
-<td class="data row8 col4" id="T_05f70_row8_col4">['.']</td>
-<td class="data row8 col5" id="T_05f70_row8_col5"></td>
-<td class="data row8 col6" id="T_05f70_row8_col6"></td>
-<td class="data row8 col7" id="T_05f70_row8_col7"></td>
-<td class="data row8 col8" id="T_05f70_row8_col8">Z</td>
+<td class="data row8 col0" id="T_c3be9_row8_col0">.</td>
+<td class="data row8 col1" id="T_c3be9_row8_col1">.</td>
+<td class="data row8 col2" id="T_c3be9_row8_col2">.</td>
+<td class="data row8 col3" id="T_c3be9_row8_col3">.</td>
+<td class="data row8 col4" id="T_c3be9_row8_col4">['.']</td>
+<td class="data row8 col5" id="T_c3be9_row8_col5"></td>
+<td class="data row8 col6" id="T_c3be9_row8_col6"></td>
+<td class="data row8 col7" id="T_c3be9_row8_col7"></td>
+<td class="data row8 col8" id="T_c3be9_row8_col8">Z</td>
 </tr>
 </tbody>
 </table>
@@ -10060,29 +10350,29 @@ Seepärast sisaldab EstNLTK ka märksa mugavamaid viise märgendustest väljavõ
 </tbody>
 </table>
 <style type="text/css">
-#T_52726_row0_col1, #T_52726_row1_col1, #T_52726_row2_col1 {
+#T_c0f1d_row0_col1, #T_c0f1d_row1_col1, #T_c0f1d_row2_col1 {
   opacity: 20%;
 }
 </style>
-<table id="T_52726">
+<table id="T_c0f1d">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_52726_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_52726_level0_col1">normalized_form</th>
+<th class="col_heading level0 col0" id="T_c0f1d_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_c0f1d_level0_col1">normalized_form</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_52726_row0_col0">Mulle</td>
-<td class="data row0 col1" id="T_52726_row0_col1">None</td>
+<td class="data row0 col0" id="T_c0f1d_row0_col0">Mulle</td>
+<td class="data row0 col1" id="T_c0f1d_row0_col1">None</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_52726_row1_col0">meeldivad</td>
-<td class="data row1 col1" id="T_52726_row1_col1">None</td>
+<td class="data row1 col0" id="T_c0f1d_row1_col0">meeldivad</td>
+<td class="data row1 col1" id="T_c0f1d_row1_col1">None</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_52726_row2_col0">lilled</td>
-<td class="data row2 col1" id="T_52726_row2_col1">None</td>
+<td class="data row2 col0" id="T_c0f1d_row2_col0">lilled</td>
+<td class="data row2 col1" id="T_c0f1d_row2_col1">None</td>
 </tr>
 </tbody>
 </table>
@@ -10146,25 +10436,25 @@ Seepärast sisaldab EstNLTK ka märksa mugavamaid viise märgendustest väljavõ
 </tbody>
 </table>
 <style type="text/css">
-#T_0d4cb_row0_col1, #T_0d4cb_row1_col1 {
+#T_184a5_row0_col1, #T_184a5_row1_col1 {
   opacity: 20%;
 }
 </style>
-<table id="T_0d4cb">
+<table id="T_184a5">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_0d4cb_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_0d4cb_level0_col1">normalized_form</th>
+<th class="col_heading level0 col0" id="T_184a5_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_184a5_level0_col1">normalized_form</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_0d4cb_row0_col0">juveelidest</td>
-<td class="data row0 col1" id="T_0d4cb_row0_col1">None</td>
+<td class="data row0 col0" id="T_184a5_row0_col0">juveelidest</td>
+<td class="data row0 col1" id="T_184a5_row0_col1">None</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_0d4cb_row1_col0">lilled</td>
-<td class="data row1 col1" id="T_0d4cb_row1_col1">None</td>
+<td class="data row1 col0" id="T_184a5_row1_col0">lilled</td>
+<td class="data row1 col1" id="T_184a5_row1_col1">None</td>
 </tr>
 </tbody>
 </table>
@@ -10229,25 +10519,25 @@ Seepärast sisaldab EstNLTK ka märksa mugavamaid viise märgendustest väljavõ
 </tbody>
 </table>
 <style type="text/css">
-#T_57f5b_row0_col1, #T_57f5b_row1_col1 {
+#T_4306b_row0_col1, #T_4306b_row1_col1 {
   opacity: 20%;
 }
 </style>
-<table id="T_57f5b">
+<table id="T_4306b">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_57f5b_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_57f5b_level0_col1">normalized_form</th>
+<th class="col_heading level0 col0" id="T_4306b_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_4306b_level0_col1">normalized_form</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_57f5b_row0_col0">Ma</td>
-<td class="data row0 col1" id="T_57f5b_row0_col1">None</td>
+<td class="data row0 col0" id="T_4306b_row0_col0">Ma</td>
+<td class="data row0 col1" id="T_4306b_row0_col1">None</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_57f5b_row1_col0">ei</td>
-<td class="data row1 col1" id="T_57f5b_row1_col1">None</td>
+<td class="data row1 col0" id="T_4306b_row1_col0">ei</td>
+<td class="data row1 col1" id="T_4306b_row1_col1">None</td>
 </tr>
 </tbody>
 </table>
@@ -10971,7 +11261,7 @@ Näide:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [45]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk_core.layer_operations</span> <span class="kn">import</span> <span class="n">extract_sections</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk_core.layer_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">extract_sections</span>
 
 <span class="n">sections</span> <span class="o">=</span> <span class="n">extract_sections</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">sections</span><span class="o">=</span><span class="p">[(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">24</span><span class="p">),</span> <span class="p">(</span><span class="mi">25</span><span class="p">,</span><span class="mi">40</span><span class="p">)])</span>
 <span class="n">sections</span>
@@ -11126,7 +11416,7 @@ Näiteks, võime teksti jagada lausete järgi väiksemateks <code>Text</code> ob
 <div class="jp-InputPrompt jp-InputArea-prompt">In [47]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk_core.layer_operations</span> <span class="kn">import</span> <span class="n">split_by</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk_core.layer_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">split_by</span>
 
 <span class="n">sentence_texts</span> <span class="o">=</span> <span class="n">split_by</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="s1">'sentences'</span><span class="p">)</span>
 <span class="n">sentence_texts</span>
@@ -11276,7 +11566,7 @@ Vajadusel saab siiski nõuda ka kõigi kihtide allesjätmist, selle kohta vt lä
 <ul>
 <li><p><a href="https://github.com/estnltk/estnltk/tree/main/tutorials/nlp_pipeline/A_text_segmentation">A_text_segmentation</a> -- sõnestamise tööriistad: teksti jagamine sõnedeks, sõnadeks, lauseteks, osalauseteks ja lõikudeks;</p>
 </li>
-<li><p><a href="https://github.com/estnltk/estnltk/tree/main/tutorials/nlp_pipeline/B_morphology">B_morphology</a> -- morfoloogia tööriistad: morfoloogiline analüüs (Vabamorf, tekstipõhine ja korpusepõhine ühestaja, kasutajasõnastikupõhine parandaja, GT kujule teisendaja and HFST-l baseerub analüsaator), morfoloogiline süntees, õigekirjakontroll ja silbitaja;</p>
+<li><p><a href="https://github.com/estnltk/estnltk/tree/main/tutorials/nlp_pipeline/B_morphology">B_morphology</a> -- morfoloogia tööriistad: morfoloogiline analüüs (Vabamorf, tekstipõhine ja korpusepõhine ühestaja, kasutajasõnastikupõhine parandaja, GT kujule teisendaja, HFST-l baseerub analüsaator ning tehisnärvivõrkudel põhinevad mudelid), morfoloogiline süntees, õigekirjakontroll ja silbitaja;</p>
 </li>
 <li><p><a href="https://github.com/estnltk/estnltk/tree/main/tutorials/nlp_pipeline/C_syntax">C_syntax</a> -- süntaksi tööriistad: eeltöötlus, süntaktilised parserid ja nende mudelid ning tööriistad süntaksi järeltöötluseks ning hindamiseks;</p>
 </li>
@@ -11366,7 +11656,7 @@ Vajadusel saab siiski nõuda ka kõigi kihtide allesjätmist, selle kohta vt lä
 <div class="jp-InputPrompt jp-InputArea-prompt">In [49]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
 
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Tere, maailm!'</span><span class="p">)</span>
 
@@ -11415,18 +11705,18 @@ Vajadusel saab siiski nõuda ka kõigi kihtide allesjätmist, selle kohta vt lä
 </table>
 <style type="text/css">
 </style>
-<table id="T_55a7d">
+<table id="T_4c71a">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_55a7d_level0_col0">text</th>
+<th class="col_heading level0 col0" id="T_4c71a_level0_col0">text</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_55a7d_row0_col0">Tere</td>
+<td class="data row0 col0" id="T_4c71a_row0_col0">Tere</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_55a7d_row1_col0">maailm</td>
+<td class="data row1 col0" id="T_4c71a_row1_col0">maailm</td>
 </tr>
 </tbody>
 </table>
@@ -11698,24 +11988,24 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 </table>
 <style type="text/css">
 </style>
-<table id="T_abde4">
+<table id="T_20c5b">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_abde4_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_abde4_level0_col1">fin</th>
-<th class="col_heading level0 col2" id="T_abde4_level0_col2">eng</th>
+<th class="col_heading level0 col0" id="T_20c5b_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_20c5b_level0_col1">fin</th>
+<th class="col_heading level0 col2" id="T_20c5b_level0_col2">eng</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_abde4_row0_col0">Tere</td>
-<td class="data row0 col1" id="T_abde4_row0_col1">Hei</td>
-<td class="data row0 col2" id="T_abde4_row0_col2">Hello</td>
+<td class="data row0 col0" id="T_20c5b_row0_col0">Tere</td>
+<td class="data row0 col1" id="T_20c5b_row0_col1">Hei</td>
+<td class="data row0 col2" id="T_20c5b_row0_col2">Hello</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_abde4_row1_col0">maailm</td>
-<td class="data row1 col1" id="T_abde4_row1_col1">maailma</td>
-<td class="data row1 col2" id="T_abde4_row1_col2">World</td>
+<td class="data row1 col0" id="T_20c5b_row1_col0">maailm</td>
+<td class="data row1 col1" id="T_20c5b_row1_col1">maailma</td>
+<td class="data row1 col2" id="T_20c5b_row1_col2">World</td>
 </tr>
 </tbody>
 </table>
@@ -11843,34 +12133,34 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 </table>
 <style type="text/css">
 </style>
-<table id="T_8e7dc">
+<table id="T_52a1f">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_8e7dc_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_8e7dc_level0_col1">translated_text</th>
-<th class="col_heading level0 col2" id="T_8e7dc_level0_col2">lang</th>
+<th class="col_heading level0 col0" id="T_52a1f_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_52a1f_level0_col1">translated_text</th>
+<th class="col_heading level0 col2" id="T_52a1f_level0_col2">lang</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_8e7dc_row0_col0">Tere</td>
-<td class="data row0 col1" id="T_8e7dc_row0_col1">Hei</td>
-<td class="data row0 col2" id="T_8e7dc_row0_col2">fin</td>
+<td class="data row0 col0" id="T_52a1f_row0_col0">Tere</td>
+<td class="data row0 col1" id="T_52a1f_row0_col1">Hei</td>
+<td class="data row0 col2" id="T_52a1f_row0_col2">fin</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_8e7dc_row1_col0"></td>
-<td class="data row1 col1" id="T_8e7dc_row1_col1">Hello</td>
-<td class="data row1 col2" id="T_8e7dc_row1_col2">eng</td>
+<td class="data row1 col0" id="T_52a1f_row1_col0"></td>
+<td class="data row1 col1" id="T_52a1f_row1_col1">Hello</td>
+<td class="data row1 col2" id="T_52a1f_row1_col2">eng</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_8e7dc_row2_col0">maailm</td>
-<td class="data row2 col1" id="T_8e7dc_row2_col1">maailma</td>
-<td class="data row2 col2" id="T_8e7dc_row2_col2">fin</td>
+<td class="data row2 col0" id="T_52a1f_row2_col0">maailm</td>
+<td class="data row2 col1" id="T_52a1f_row2_col1">maailma</td>
+<td class="data row2 col2" id="T_52a1f_row2_col2">fin</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_8e7dc_row3_col0"></td>
-<td class="data row3 col1" id="T_8e7dc_row3_col1">World</td>
-<td class="data row3 col2" id="T_8e7dc_row3_col2">eng</td>
+<td class="data row3 col0" id="T_52a1f_row3_col0"></td>
+<td class="data row3 col1" id="T_52a1f_row3_col1">World</td>
+<td class="data row3 col2" id="T_52a1f_row3_col2">eng</td>
 </tr>
 </tbody>
 </table>
@@ -11945,7 +12235,7 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 <div class="jp-InputPrompt jp-InputArea-prompt">In [56]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
 
 <span class="c1"># Näidistekst koos sõnade märgenduskihiga</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Tere, maailm!'</span><span class="p">)</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">(</span><span class="s1">'words'</span><span class="p">)</span>
@@ -12010,34 +12300,34 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 </table>
 <style type="text/css">
 </style>
-<table id="T_c430b">
+<table id="T_24d8b">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_c430b_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_c430b_level0_col1">translated_text</th>
-<th class="col_heading level0 col2" id="T_c430b_level0_col2">lang</th>
+<th class="col_heading level0 col0" id="T_24d8b_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_24d8b_level0_col1">translated_text</th>
+<th class="col_heading level0 col2" id="T_24d8b_level0_col2">lang</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_c430b_row0_col0">Tere</td>
-<td class="data row0 col1" id="T_c430b_row0_col1">Hei</td>
-<td class="data row0 col2" id="T_c430b_row0_col2">fin</td>
+<td class="data row0 col0" id="T_24d8b_row0_col0">Tere</td>
+<td class="data row0 col1" id="T_24d8b_row0_col1">Hei</td>
+<td class="data row0 col2" id="T_24d8b_row0_col2">fin</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_c430b_row1_col0"></td>
-<td class="data row1 col1" id="T_c430b_row1_col1">Hello</td>
-<td class="data row1 col2" id="T_c430b_row1_col2">eng</td>
+<td class="data row1 col0" id="T_24d8b_row1_col0"></td>
+<td class="data row1 col1" id="T_24d8b_row1_col1">Hello</td>
+<td class="data row1 col2" id="T_24d8b_row1_col2">eng</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_c430b_row2_col0">maailm</td>
-<td class="data row2 col1" id="T_c430b_row2_col1">maailma</td>
-<td class="data row2 col2" id="T_c430b_row2_col2">fin</td>
+<td class="data row2 col0" id="T_24d8b_row2_col0">maailm</td>
+<td class="data row2 col1" id="T_24d8b_row2_col1">maailma</td>
+<td class="data row2 col2" id="T_24d8b_row2_col2">fin</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_c430b_row3_col0"></td>
-<td class="data row3 col1" id="T_c430b_row3_col1">World</td>
-<td class="data row3 col2" id="T_c430b_row3_col2">eng</td>
+<td class="data row3 col0" id="T_24d8b_row3_col0"></td>
+<td class="data row3 col1" id="T_24d8b_row3_col1">World</td>
+<td class="data row3 col2" id="T_24d8b_row3_col2">eng</td>
 </tr>
 </tbody>
 </table>
@@ -12153,7 +12443,7 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 <div class="jp-InputPrompt jp-InputArea-prompt">In [59]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
 
 <span class="c1"># Näidistekst koos sõnade märgenduskihiga</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Tere, maailm! Kuidas läheb?'</span><span class="p">)</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">(</span><span class="s1">'words'</span><span class="p">)</span>
@@ -12213,24 +12503,24 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 </table>
 <style type="text/css">
 </style>
-<table id="T_4d7ab">
+<table id="T_f31b2">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_4d7ab_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_4d7ab_level0_col1">translated_text</th>
-<th class="col_heading level0 col2" id="T_4d7ab_level0_col2">lang</th>
+<th class="col_heading level0 col0" id="T_f31b2_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_f31b2_level0_col1">translated_text</th>
+<th class="col_heading level0 col2" id="T_f31b2_level0_col2">lang</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_4d7ab_row0_col0">['Tere', ',', 'maailm', '!']</td>
-<td class="data row0 col1" id="T_4d7ab_row0_col1">Hello, World!</td>
-<td class="data row0 col2" id="T_4d7ab_row0_col2">eng</td>
+<td class="data row0 col0" id="T_f31b2_row0_col0">['Tere', ',', 'maailm', '!']</td>
+<td class="data row0 col1" id="T_f31b2_row0_col1">Hello, World!</td>
+<td class="data row0 col2" id="T_f31b2_row0_col2">eng</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_4d7ab_row1_col0">['Kuidas', 'läheb', '?']</td>
-<td class="data row1 col1" id="T_4d7ab_row1_col1">How are you?</td>
-<td class="data row1 col2" id="T_4d7ab_row1_col2">eng</td>
+<td class="data row1 col0" id="T_f31b2_row1_col0">['Kuidas', 'läheb', '?']</td>
+<td class="data row1 col1" id="T_f31b2_row1_col1">How are you?</td>
+<td class="data row1 col2" id="T_f31b2_row1_col2">eng</td>
 </tr>
 </tbody>
 </table>
@@ -12312,8 +12602,8 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 <div class="jp-InputPrompt jp-InputArea-prompt">In [61]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
-<span class="kn">from</span> <span class="nn">estnltk_core</span> <span class="kn">import</span> <span class="n">RelationLayer</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">RelationLayer</span>
 
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Mari kirjeldas õhinal, kuidas ta väiksena "Sipsikut" luges: '</span><span class="o">+</span>\
 <span class="s1">'"Ma ei suutnud seda raamatut kohe kuidagi käest ära panna! Nii põnev oli see!"'</span><span class="p">)</span>
@@ -12365,34 +12655,34 @@ Selleks, et <strong>siduda kiht <code>Text</code> objektiga</strong>, tuleb kasu
 </table>
 <style type="text/css">
 </style>
-<table id="T_0d24f">
+<table id="T_412f1">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_0d24f_level0_col0">mention</th>
-<th class="col_heading level0 col1" id="T_0d24f_level0_col1">entity</th>
+<th class="col_heading level0 col0" id="T_412f1_level0_col0">mention</th>
+<th class="col_heading level0 col1" id="T_412f1_level0_col1">entity</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_0d24f_level0_row0">0</th>
-<td class="data row0 col0" id="T_0d24f_row0_col0">ta</td>
-<td class="data row0 col1" id="T_0d24f_row0_col1">Mari</td>
+<th class="row_heading level0 row0" id="T_412f1_level0_row0">0</th>
+<td class="data row0 col0" id="T_412f1_row0_col0">ta</td>
+<td class="data row0 col1" id="T_412f1_row0_col1">Mari</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_0d24f_level0_row1">1</th>
-<td class="data row1 col0" id="T_0d24f_row1_col0">Ma</td>
-<td class="data row1 col1" id="T_0d24f_row1_col1">Mari</td>
+<th class="row_heading level0 row1" id="T_412f1_level0_row1">1</th>
+<td class="data row1 col0" id="T_412f1_row1_col0">Ma</td>
+<td class="data row1 col1" id="T_412f1_row1_col1">Mari</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_0d24f_level0_row2">2</th>
-<td class="data row2 col0" id="T_0d24f_row2_col0">seda raamatut</td>
-<td class="data row2 col1" id="T_0d24f_row2_col1">"Sipsikut"</td>
+<th class="row_heading level0 row2" id="T_412f1_level0_row2">2</th>
+<td class="data row2 col0" id="T_412f1_row2_col0">seda raamatut</td>
+<td class="data row2 col1" id="T_412f1_row2_col1">"Sipsikut"</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_0d24f_level0_row3">3</th>
-<td class="data row3 col0" id="T_0d24f_row3_col0">see</td>
-<td class="data row3 col1" id="T_0d24f_row3_col1">"Sipsikut"</td>
+<th class="row_heading level0 row3" id="T_412f1_level0_row3">3</th>
+<td class="data row3 col0" id="T_412f1_row3_col0">see</td>
+<td class="data row3 col1" id="T_412f1_row3_col1">"Sipsikut"</td>
 </tr>
 </tbody>
 </table>
@@ -12534,7 +12824,7 @@ Kui on aga vaja tekitada kihti muutev <code>Retagger</code>, võib lisateadmine 
 <div class="jp-InputPrompt jp-InputArea-prompt">In [62]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk_core.layer_operations</span> <span class="kn">import</span> <span class="n">flatten</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk_core.layer_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">flatten</span>
 
 <span class="c1"># Lisame lausete märgenduskihi</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Tere, maailm! Kuidas läheb?'</span><span class="p">)</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">(</span><span class="s1">'sentences'</span><span class="p">)</span>
@@ -12580,18 +12870,18 @@ Kui on aga vaja tekitada kihti muutev <code>Retagger</code>, võib lisateadmine 
 </table>
 <style type="text/css">
 </style>
-<table id="T_1bb00">
+<table id="T_353fc">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_1bb00_level0_col0">text</th>
+<th class="col_heading level0 col0" id="T_353fc_level0_col0">text</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_1bb00_row0_col0">Tere, maailm!</td>
+<td class="data row0 col0" id="T_353fc_row0_col0">Tere, maailm!</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_1bb00_row1_col0">Kuidas läheb?</td>
+<td class="data row1 col0" id="T_353fc_row1_col0">Kuidas läheb?</td>
 </tr>
 </tbody>
 </table>
@@ -12706,8 +12996,8 @@ Lausete kihist tehtud lihtkiht jääb aga alles:</p>
 <div class="jp-InputPrompt jp-InputArea-prompt">In [64]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk_core.layer_operations</span> <span class="kn">import</span> <span class="n">rebase</span>
-<span class="kn">from</span> <span class="nn">estnltk.taggers</span> <span class="kn">import</span> <span class="n">GTMorphConverter</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk_core.layer_operations</span><span class="w"> </span><span class="kn">import</span> <span class="n">rebase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.taggers</span><span class="w"> </span><span class="kn">import</span> <span class="n">GTMorphConverter</span>
 
 <span class="c1"># Lisame tekstile morfoloogilise märgenduse ja osalaused</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Tere, maailm! Kuidas läheb?'</span><span class="p">)</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">([</span><span class="s1">'morph_analysis'</span><span class="p">,</span> <span class="s1">'clauses'</span><span class="p">])</span>
@@ -12959,8 +13249,8 @@ Lausete kihist tehtud lihtkiht jääb aga alles:</p>
 Märgendaja tegemine samm-haaval:</p>
 <ol>
 <li>Loo <code>estnltk.taggers.Tagger</code> klassi alamklass;</li>
-<li>Lisa kõik märgendaja konfiguratsiooni parameetrid klassimuutujasse <code>conf_param</code> (muutuja tüüp <code>Sequence[str]</code>);<br>
-Ainult selles loendis olevaid parameetreid tohib märgendaja alla salvestada. Kui parameetri nime ees on alakriips (<code>_</code>), siis loetakse see sisemiseks parameetriks ning märgendaja konfiguratsiooni kuvamisel seda ei näidata;</br></li>
+<li>Lisa kõik märgendaja konfiguratsiooni parameetrid klassimuutujasse <code>conf_param</code> (muutuja tüüp <code>Sequence[str]</code>);<br/>
+Ainult selles loendis olevaid parameetreid tohib märgendaja alla salvestada. Kui parameetri nime ees on alakriips (<code>_</code>), siis loetakse see sisemiseks parameetriks ning märgendaja konfiguratsiooni kuvamisel seda ei näidata;</li>
 <li>Lisa väljundkihi nimi klassimuutujasse <code>output_layer</code>(tüüp <code>str</code>);</li>
 <li>Lisa kõik väljundkihi atribuutide nimed muutujasse <code>output_attributes</code>(tüüp <code>Sequence[str]</code>);</li>
 <li>Lisa kõik kihid, mida on vaja väljundkihi loomiseks, muutujasse <code>input_layers</code>(tüüp <code>Sequence[str]</code>);</li>
@@ -12991,14 +13281,14 @@ Märgendaja konfiguratsioon peaks olema täielikult määratud konstruktoris, v�
 <div class="jp-InputPrompt jp-InputArea-prompt">In [66]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
-<span class="kn">from</span> <span class="nn">estnltk.taggers</span> <span class="kn">import</span> <span class="n">Tagger</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.taggers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tagger</span>
 
-<span class="k">class</span> <span class="nc">QuantityTokensTagger</span><span class="p">(</span><span class="n">Tagger</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">QuantityTokensTagger</span><span class="p">(</span><span class="n">Tagger</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Tags tokens that make up quantity expressions."""</span> 
     <span class="n">conf_param</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'quantity_lemmas'</span><span class="p">]</span>
     
-    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="c1"># output_layer name can be changed:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="c1"># output_layer name can be changed:</span>
                        <span class="n">output_layer</span><span class="o">=</span><span class="s1">'quantity_tokens'</span><span class="p">,</span>
                        <span class="c1"># input layer name can be changed:</span>
                        <span class="n">input_morph_analysis_layer</span><span class="o">=</span><span class="s1">'morph_analysis'</span><span class="p">,</span>
@@ -13011,11 +13301,11 @@ Märgendaja konfiguratsioon peaks olema täielikult määratud konstruktoris, v�
         <span class="c1"># Set other configuration parameters</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">quantity_lemmas</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">quantity_lemmas</span><span class="p">)</span>
 
-    <span class="k">def</span> <span class="nf">_make_layer_template</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_layer_template</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="c1"># Create new detached layer debased on the configuration</span>
         <span class="k">return</span> <span class="n">Layer</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">output_layer</span><span class="p">,</span> <span class="n">attributes</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">output_attributes</span><span class="p">,</span> <span class="n">text_object</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
         
-    <span class="k">def</span> <span class="nf">_make_layer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_make_layer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
         <span class="c1"># Create new layer based on the configuration</span>
         <span class="n">layer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_layer_template</span><span class="p">()</span>
         <span class="c1"># Assign the Text object</span>
@@ -13095,7 +13385,7 @@ Tags tokens that make up quantity expressions.
 <tbody>
 <tr>
 <th>quantity_lemmas</th>
-<td>{'tk', 'kg', 'g', 'dl', 'tl'}</td>
+<td>{'kg', 'dl', 'tl', 'g', 'tk'}</td>
 </tr>
 </tbody>
 </table>
@@ -13242,53 +13532,53 @@ function show_conflicting_spans(span_element) {
 </table>
 <style type="text/css">
 </style>
-<table id="T_d1b35">
+<table id="T_f907a">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_d1b35_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_d1b35_level0_col1">token_type</th>
+<th class="col_heading level0 col0" id="T_f907a_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_f907a_level0_col1">token_type</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_d1b35_row0_col0">200</td>
-<td class="data row0 col1" id="T_d1b35_row0_col1">NUMBER</td>
+<td class="data row0 col0" id="T_f907a_row0_col0">200</td>
+<td class="data row0 col1" id="T_f907a_row0_col1">NUMBER</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_d1b35_row1_col0">g</td>
-<td class="data row1 col1" id="T_d1b35_row1_col1">UNIT</td>
+<td class="data row1 col0" id="T_f907a_row1_col0">g</td>
+<td class="data row1 col1" id="T_f907a_row1_col1">UNIT</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_d1b35_row2_col0">200</td>
-<td class="data row2 col1" id="T_d1b35_row2_col1">NUMBER</td>
+<td class="data row2 col0" id="T_f907a_row2_col0">200</td>
+<td class="data row2 col1" id="T_f907a_row2_col1">NUMBER</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_d1b35_row3_col0">g</td>
-<td class="data row3 col1" id="T_d1b35_row3_col1">UNIT</td>
+<td class="data row3 col0" id="T_f907a_row3_col0">g</td>
+<td class="data row3 col1" id="T_f907a_row3_col1">UNIT</td>
 </tr>
 <tr>
-<td class="data row4 col0" id="T_d1b35_row4_col0">100</td>
-<td class="data row4 col1" id="T_d1b35_row4_col1">NUMBER</td>
+<td class="data row4 col0" id="T_f907a_row4_col0">100</td>
+<td class="data row4 col1" id="T_f907a_row4_col1">NUMBER</td>
 </tr>
 <tr>
-<td class="data row5 col0" id="T_d1b35_row5_col0">g</td>
-<td class="data row5 col1" id="T_d1b35_row5_col1">UNIT</td>
+<td class="data row5 col0" id="T_f907a_row5_col0">g</td>
+<td class="data row5 col1" id="T_f907a_row5_col1">UNIT</td>
 </tr>
 <tr>
-<td class="data row6 col0" id="T_d1b35_row6_col0">0.5</td>
-<td class="data row6 col1" id="T_d1b35_row6_col1">NUMBER</td>
+<td class="data row6 col0" id="T_f907a_row6_col0">0.5</td>
+<td class="data row6 col1" id="T_f907a_row6_col1">NUMBER</td>
 </tr>
 <tr>
-<td class="data row7 col0" id="T_d1b35_row7_col0">tl</td>
-<td class="data row7 col1" id="T_d1b35_row7_col1">UNIT</td>
+<td class="data row7 col0" id="T_f907a_row7_col0">tl</td>
+<td class="data row7 col1" id="T_f907a_row7_col1">UNIT</td>
 </tr>
 <tr>
-<td class="data row8 col0" id="T_d1b35_row8_col0">0.5</td>
-<td class="data row8 col1" id="T_d1b35_row8_col1">NUMBER</td>
+<td class="data row8 col0" id="T_f907a_row8_col0">0.5</td>
+<td class="data row8 col1" id="T_f907a_row8_col1">NUMBER</td>
 </tr>
 <tr>
-<td class="data row9 col0" id="T_d1b35_row9_col0">tl</td>
-<td class="data row9 col1" id="T_d1b35_row9_col1">UNIT</td>
+<td class="data row9 col0" id="T_f907a_row9_col0">tl</td>
+<td class="data row9 col1" id="T_f907a_row9_col1">UNIT</td>
 </tr>
 </tbody>
 </table>
@@ -13381,14 +13671,14 @@ Ent Erinevalt <code>Tagger</code>-ist tühja kihi loomise meetodit siin implemen
 <div class="jp-InputPrompt jp-InputArea-prompt">In [69]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
-<span class="kn">from</span> <span class="nn">estnltk.taggers</span> <span class="kn">import</span> <span class="n">Retagger</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span><span class="p">,</span> <span class="n">Layer</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk.taggers</span><span class="w"> </span><span class="kn">import</span> <span class="n">Retagger</span>
 
-<span class="k">class</span> <span class="nc">DummyWordNormalizer</span><span class="p">(</span> <span class="n">Retagger</span> <span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">DummyWordNormalizer</span><span class="p">(</span> <span class="n">Retagger</span> <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""A dummy word normalizer that can normalize only some specific words of Old Estonian."""</span> 
     <span class="n">conf_param</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'lexicon'</span><span class="p">]</span>
     
-    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="c1"># Name of the layer can be changed:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="c1"># Name of the layer can be changed:</span>
                        <span class="n">output_layer</span> <span class="o">=</span> <span class="s1">'words'</span><span class="p">):</span>
         <span class="c1"># Set input/output layers</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">input_layers</span> <span class="o">=</span> <span class="p">[</span><span class="n">output_layer</span><span class="p">]</span>
@@ -13397,7 +13687,7 @@ Ent Erinevalt <code>Tagger</code>-ist tühja kihi loomise meetodit siin implemen
         <span class="c1"># Set other configuration parameters</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">lexicon</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'metsawahi'</span><span class="p">:</span><span class="s1">'metsavahi'</span><span class="p">,</span> <span class="s1">'ehitet'</span><span class="p">:</span><span class="s1">'ehitatud'</span><span class="p">,</span> <span class="s1">'om'</span><span class="p">:</span><span class="s1">'on'</span><span class="p">}</span>
     
-    <span class="k">def</span> <span class="nf">_change_layer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_change_layer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">layers</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
         <span class="c1"># Get changeble layer</span>
         <span class="n">changeble_layer</span> <span class="o">=</span> <span class="n">layers</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">output_layer</span><span class="p">]</span>
         <span class="c1"># Add new attribute to the layer</span>
@@ -13503,7 +13793,7 @@ A dummy word normalizer that can normalize only some specific words of Old Eston
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Loome näidisteksti koos vajaminevate sisendkihtidega</span>
-<span class="kn">from</span> <span class="nn">estnltk</span> <span class="kn">import</span> <span class="n">Text</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">estnltk</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 <span class="n">text</span> <span class="o">=</span> <span class="n">Text</span><span class="p">(</span><span class="s1">'Metsawahi hobusele om uus laut ehitet.'</span><span class="p">)</span>
 <span class="n">text</span><span class="o">.</span><span class="n">tag_layer</span><span class="p">(</span><span class="s1">'words'</span><span class="p">)</span>
 <span class="c1"># Kuvame vana kihi</span>
@@ -13544,45 +13834,45 @@ A dummy word normalizer that can normalize only some specific words of Old Eston
 </tbody>
 </table>
 <style type="text/css">
-#T_2a898_row0_col1, #T_2a898_row1_col1, #T_2a898_row2_col1, #T_2a898_row3_col1, #T_2a898_row4_col1, #T_2a898_row5_col1, #T_2a898_row6_col1 {
+#T_6a1e3_row0_col1, #T_6a1e3_row1_col1, #T_6a1e3_row2_col1, #T_6a1e3_row3_col1, #T_6a1e3_row4_col1, #T_6a1e3_row5_col1, #T_6a1e3_row6_col1 {
   opacity: 20%;
 }
 </style>
-<table id="T_2a898">
+<table id="T_6a1e3">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_2a898_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_2a898_level0_col1">normalized_form</th>
+<th class="col_heading level0 col0" id="T_6a1e3_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_6a1e3_level0_col1">normalized_form</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_2a898_row0_col0">Metsawahi</td>
-<td class="data row0 col1" id="T_2a898_row0_col1">None</td>
+<td class="data row0 col0" id="T_6a1e3_row0_col0">Metsawahi</td>
+<td class="data row0 col1" id="T_6a1e3_row0_col1">None</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_2a898_row1_col0">hobusele</td>
-<td class="data row1 col1" id="T_2a898_row1_col1">None</td>
+<td class="data row1 col0" id="T_6a1e3_row1_col0">hobusele</td>
+<td class="data row1 col1" id="T_6a1e3_row1_col1">None</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_2a898_row2_col0">om</td>
-<td class="data row2 col1" id="T_2a898_row2_col1">None</td>
+<td class="data row2 col0" id="T_6a1e3_row2_col0">om</td>
+<td class="data row2 col1" id="T_6a1e3_row2_col1">None</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_2a898_row3_col0">uus</td>
-<td class="data row3 col1" id="T_2a898_row3_col1">None</td>
+<td class="data row3 col0" id="T_6a1e3_row3_col0">uus</td>
+<td class="data row3 col1" id="T_6a1e3_row3_col1">None</td>
 </tr>
 <tr>
-<td class="data row4 col0" id="T_2a898_row4_col0">laut</td>
-<td class="data row4 col1" id="T_2a898_row4_col1">None</td>
+<td class="data row4 col0" id="T_6a1e3_row4_col0">laut</td>
+<td class="data row4 col1" id="T_6a1e3_row4_col1">None</td>
 </tr>
 <tr>
-<td class="data row5 col0" id="T_2a898_row5_col0">ehitet</td>
-<td class="data row5 col1" id="T_2a898_row5_col1">None</td>
+<td class="data row5 col0" id="T_6a1e3_row5_col0">ehitet</td>
+<td class="data row5 col1" id="T_6a1e3_row5_col1">None</td>
 </tr>
 <tr>
-<td class="data row6 col0" id="T_2a898_row6_col0">.</td>
-<td class="data row6 col1" id="T_2a898_row6_col1">None</td>
+<td class="data row6 col0" id="T_6a1e3_row6_col0">.</td>
+<td class="data row6 col1" id="T_6a1e3_row6_col1">None</td>
 </tr>
 </tbody>
 </table>
@@ -13640,49 +13930,49 @@ A dummy word normalizer that can normalize only some specific words of Old Eston
 </table>
 <style type="text/css">
 </style>
-<table id="T_a46fd">
+<table id="T_4ca8a">
 <thead>
 <tr>
-<th class="col_heading level0 col0" id="T_a46fd_level0_col0">text</th>
-<th class="col_heading level0 col1" id="T_a46fd_level0_col1">normalized_form</th>
-<th class="col_heading level0 col2" id="T_a46fd_level0_col2">is_normalized</th>
+<th class="col_heading level0 col0" id="T_4ca8a_level0_col0">text</th>
+<th class="col_heading level0 col1" id="T_4ca8a_level0_col1">normalized_form</th>
+<th class="col_heading level0 col2" id="T_4ca8a_level0_col2">is_normalized</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td class="data row0 col0" id="T_a46fd_row0_col0">Metsawahi</td>
-<td class="data row0 col1" id="T_a46fd_row0_col1">metsavahi</td>
-<td class="data row0 col2" id="T_a46fd_row0_col2">True</td>
+<td class="data row0 col0" id="T_4ca8a_row0_col0">Metsawahi</td>
+<td class="data row0 col1" id="T_4ca8a_row0_col1">metsavahi</td>
+<td class="data row0 col2" id="T_4ca8a_row0_col2">True</td>
 </tr>
 <tr>
-<td class="data row1 col0" id="T_a46fd_row1_col0">hobusele</td>
-<td class="data row1 col1" id="T_a46fd_row1_col1">hobusele</td>
-<td class="data row1 col2" id="T_a46fd_row1_col2">False</td>
+<td class="data row1 col0" id="T_4ca8a_row1_col0">hobusele</td>
+<td class="data row1 col1" id="T_4ca8a_row1_col1">hobusele</td>
+<td class="data row1 col2" id="T_4ca8a_row1_col2">False</td>
 </tr>
 <tr>
-<td class="data row2 col0" id="T_a46fd_row2_col0">om</td>
-<td class="data row2 col1" id="T_a46fd_row2_col1">on</td>
-<td class="data row2 col2" id="T_a46fd_row2_col2">True</td>
+<td class="data row2 col0" id="T_4ca8a_row2_col0">om</td>
+<td class="data row2 col1" id="T_4ca8a_row2_col1">on</td>
+<td class="data row2 col2" id="T_4ca8a_row2_col2">True</td>
 </tr>
 <tr>
-<td class="data row3 col0" id="T_a46fd_row3_col0">uus</td>
-<td class="data row3 col1" id="T_a46fd_row3_col1">uus</td>
-<td class="data row3 col2" id="T_a46fd_row3_col2">False</td>
+<td class="data row3 col0" id="T_4ca8a_row3_col0">uus</td>
+<td class="data row3 col1" id="T_4ca8a_row3_col1">uus</td>
+<td class="data row3 col2" id="T_4ca8a_row3_col2">False</td>
 </tr>
 <tr>
-<td class="data row4 col0" id="T_a46fd_row4_col0">laut</td>
-<td class="data row4 col1" id="T_a46fd_row4_col1">laut</td>
-<td class="data row4 col2" id="T_a46fd_row4_col2">False</td>
+<td class="data row4 col0" id="T_4ca8a_row4_col0">laut</td>
+<td class="data row4 col1" id="T_4ca8a_row4_col1">laut</td>
+<td class="data row4 col2" id="T_4ca8a_row4_col2">False</td>
 </tr>
 <tr>
-<td class="data row5 col0" id="T_a46fd_row5_col0">ehitet</td>
-<td class="data row5 col1" id="T_a46fd_row5_col1">ehitatud</td>
-<td class="data row5 col2" id="T_a46fd_row5_col2">True</td>
+<td class="data row5 col0" id="T_4ca8a_row5_col0">ehitet</td>
+<td class="data row5 col1" id="T_4ca8a_row5_col1">ehitatud</td>
+<td class="data row5 col2" id="T_4ca8a_row5_col2">True</td>
 </tr>
 <tr>
-<td class="data row6 col0" id="T_a46fd_row6_col0">.</td>
-<td class="data row6 col1" id="T_a46fd_row6_col1">.</td>
-<td class="data row6 col2" id="T_a46fd_row6_col2">False</td>
+<td class="data row6 col0" id="T_4ca8a_row6_col0">.</td>
+<td class="data row6 col1" id="T_4ca8a_row6_col1">.</td>
+<td class="data row6 col2" id="T_4ca8a_row6_col2">False</td>
 </tr>
 </tbody>
 </table>
